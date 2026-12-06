@@ -1,0 +1,27 @@
+# Tizen Studio CLI only (no IDE), enough to `tizen build-web` + `tizen package`.
+# Both ARGs are the unverified part: download.tizen.org is not reachable from the
+# authoring sandbox, so confirm them on the first CI run (docs/runbook.md).
+FROM ubuntu:24.04
+
+ARG TIZEN_STUDIO_VERSION=5.6
+ARG TIZEN_PACKAGES="TV-SAMSUNG-Extension"
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl openjdk-17-jre-headless \
+      zip unzip libssl3 libxml2-utils procps \
+ && rm -rf /var/lib/apt/lists/*
+
+# The installer refuses to run as root.
+RUN useradd -m tizen
+USER tizen
+WORKDIR /home/tizen
+ENV TIZEN_HOME=/home/tizen/tizen-studio
+ENV PATH="${TIZEN_HOME}/tools/ide/bin:${TIZEN_HOME}/package-manager:${PATH}"
+
+RUN curl -fsSL -o installer.bin \
+      "https://download.tizen.org/sdk/Installer/tizen-studio_${TIZEN_STUDIO_VERSION}/web-cli_Tizen_Studio_${TIZEN_STUDIO_VERSION}_ubuntu-64.bin" \
+ && chmod +x installer.bin \
+ && ./installer.bin --accept-license "${TIZEN_HOME}" \
+ && rm installer.bin \
+ && package-manager-cli.bin install --accept-license ${TIZEN_PACKAGES}
