@@ -1,0 +1,25 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: jellyfin-tizen
+  description: Build pipeline for the Samsung (Tizen) Jellyfin app on the bedroom TV, a fork of jellyfin/jellyfin-tizen. Builds Jellyfin.wgt against jellyfin-web 12.4 (INC-189).
+  annotations:
+    github.com/project-slug: dfoulkes/jellyfin-tizen
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://github.com/dfoulkes/jellyfin-tizen/blob/master/docs/runbook.md
+      title: Runbook
+      type: runbook
+  labels:
+    service: jellyfin-tizen
+    layer: application
+    domain: media
+    tier: best-effort
+    environment: prod
+spec:
+  type: service
+  lifecycle: production
+  owner: group:platform-team
+  system: media
+  dependsOn:
+    - component:default/jellyfin
